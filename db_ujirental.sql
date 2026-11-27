@@ -186,3 +186,51 @@ COMMIT;
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+<<<<<<< Updated upstream
+=======
+
+
+CREATE DATABASE IF NOT EXISTS db_ujirental CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci
+
+USE db_ujirental;
+
+CREATE TABLE IF NOT EXISTS `pelanggan` (
+  `id_pelanggan` int NOT NULL AUTO_INCREMENT,
+  `nik` varchar(20) NOT NULL,
+  `nama_pelanggan` varchar(100) NOT NULL,
+  `alamat` text,
+  `no_telepon` varchar(20) NOT NULL,
+  `email` varchar(100) DEFAULT NULL,
+  `foto_ktp` varchar(255) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id_pelanggan`),
+  UNIQUE KEY `nik` (`nik`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+USE db_ujirental;
+
+INSERT INTO `pelanggan` (`nik`, `nama_pelanggan`, `alamat`, `no_telepon`, `email`, `foto_ktp`) VALUES
+('3373011504950002', 'Nadia Kusuma', 'Jl. Osamaliki No. 22, Salatiga', '081325678910', 'nadia.kusuma@example.com', 'ktp_nadia_kusuma.jpg'),
+('3373022008920003', 'Dimas Hermawan', 'Jl. Pemuda No. 88, Salatiga', '085740991122', 'dimas.hermawan@example.com', 'ktp_dimas_hermawan.jpg'),
+('3373031011990004', 'Salsa Wijaya', 'Jl. Kartini No. 14, Salatiga', '082136778899', 'salsa.wijaya@example.com', 'ktp_salsa_wijaya.jpg');
+
+show columns from pelanggan
+
+ALTER TABLE pelanggan
+    ADD COLUMN foto_sim VARCHAR(255) NULL AFTER foto_ktp,
+    ADD COLUMN foto_pelanggan VARCHAR(255) NULL AFTER foto_sim;
+
+USE db_ujirental;
+
+ALTER TABLE `pelanggan`
+  ADD COLUMN IF NOT EXISTS `foto_sim` varchar(255) DEFAULT NULL AFTER `foto_ktp`,
+  ADD COLUMN IF NOT EXISTS `foto_pelanggan` varchar(255) DEFAULT NULL AFTER `foto_sim`;
+
+SHOW COLUMNS FROM `pelanggan`;
+
+SELECT id_pelanggan, nama_pelanggan, foto_ktp, foto_sim, foto_pelanggan
+FROM pelanggan;
+
+SELECT * FROM PELANGGAN
+>>>>>>> Stashed changes

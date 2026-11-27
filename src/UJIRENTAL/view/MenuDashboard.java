@@ -4,6 +4,13 @@
  */
 package UJIRENTAL.view;
 
+<<<<<<< Updated upstream
+=======
+import UJIRENTAL.controller.PelangganController;
+import UJIRENTAL.model.Pelanggan;
+import java.util.List;
+
+>>>>>>> Stashed changes
 /**
  *
  * @author IMANUEL VALEN LINGGI
@@ -347,8 +354,22 @@ public class MenuDashboard extends javax.swing.JPanel {
     }//GEN-LAST:event_btnTambahMobilActionPerformed
 
     private void btnTambahPelangganActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahPelangganActionPerformed
+<<<<<<< Updated upstream
         if (dashboardFrame != null) {
             dashboardFrame.tampilkanMenu(DashboardFrame.CARD_PELANGGAN, "Pelanggan");
+=======
+        // TODO: Buka window FormTambahPelanggan dan perbarui total pelanggan jika berhasil disimpan
+        java.awt.Window ownerWindow = javax.swing.SwingUtilities.getWindowAncestor(this);
+        java.awt.Frame parentFrame = (ownerWindow instanceof java.awt.Frame)
+                ? (java.awt.Frame) ownerWindow
+                : null;
+
+        FormTambahPelanggan formTambah = new FormTambahPelanggan(parentFrame, true);
+        formTambah.setVisible(true);
+
+        if (formTambah.isDataSaved()) {
+            muatTotalPelanggan();
+>>>>>>> Stashed changes
         }
     }//GEN-LAST:event_btnTambahPelangganActionPerformed
 

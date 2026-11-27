@@ -21,11 +21,20 @@ import java.util.Set;
  */
 public class PelangganController {
 
+<<<<<<< Updated upstream
     public List<Pelanggan> getAllPelanggan() throws SQLException {
         List<Pelanggan> list = new ArrayList<>();
         String sql = """
             SELECT * FROM pelanggan ORDER BY nama_pelanggan
             """;
+=======
+    // Ambil seluruh data pelanggan untuk ditampilkan pada tabel Swing
+    public List<Pelanggan> getAllPelanggan() {
+        List<Pelanggan> daftarPelanggan = new ArrayList<>();
+        String querySelectAll = "SELECT id_pelanggan, nik, nama_pelanggan, alamat, no_telepon, email, "
+                              + "foto_ktp, foto_sim, foto_pelanggan, created_at, updated_at "
+                              + "FROM pelanggan ORDER BY nama_pelanggan ASC";
+>>>>>>> Stashed changes
 
         try (Connection conn = Koneksi.getConnection();
             PreparedStatement ps = conn.prepareStatement(sql);
@@ -37,10 +46,18 @@ public class PelangganController {
         return list;
     }
 
+<<<<<<< Updated upstream
     public Pelanggan getPelangganById(int idPelanggan) throws SQLException {
         String sql = """
             SELECT * FROM pelanggan WHERE id_pelanggan = ?
             """;
+=======
+    // Ambil satu data pelanggan berdasarkan ID
+    public Pelanggan getPelangganById(int customerId) {
+        String querySelectById = "SELECT id_pelanggan, nik, nama_pelanggan, alamat, no_telepon, email, "
+                               + "foto_ktp, foto_sim, foto_pelanggan, created_at, updated_at "
+                               + "FROM pelanggan WHERE id_pelanggan = ?";
+>>>>>>> Stashed changes
 
         try (Connection conn = Koneksi.getConnection();
             PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -85,6 +102,7 @@ public class PelangganController {
             return hasil;
         }
 
+<<<<<<< Updated upstream
         try (Connection conn = Koneksi.getConnection()) {
             String kolomTelp = getColumns(conn).contains("no_telepon") ? "no_telepon" : "no_hp";
             String sql = """
@@ -92,6 +110,14 @@ public class PelangganController {
                 WHERE nama_pelanggan LIKE ? OR nik LIKE ? OR %s LIKE ?
                 ORDER BY nama_pelanggan
                 """.formatted(kolomTelp);
+=======
+        String querySearch = "SELECT id_pelanggan, nik, nama_pelanggan, alamat, no_telepon, email, "
+                           + "foto_ktp, foto_sim, foto_pelanggan, created_at, updated_at "
+                           + "FROM pelanggan "
+                           + "WHERE nik LIKE ? OR nama_pelanggan LIKE ? OR no_telepon LIKE ? "
+                           + "OR email LIKE ? OR alamat LIKE ? "
+                           + "ORDER BY nama_pelanggan ASC";
+>>>>>>> Stashed changes
 
             try (PreparedStatement ps = conn.prepareStatement(sql)) {
                 String pola = "%" + keyword + "%";
@@ -125,6 +151,7 @@ public class PelangganController {
             tambahKolomJikaAda(kolom, namaKolom, nilai, "foto_sim", pelanggan.getFotoSim());
             tambahKolomJikaAda(kolom, namaKolom, nilai, "foto_pelanggan", pelanggan.getFotoPelanggan());
 
+<<<<<<< Updated upstream
             String sql = "INSERT INTO pelanggan (" + String.join(", ", namaKolom) + ") VALUES ("
                 + "?, ".repeat(nilai.size()).replaceAll(", $", "") + ")";
 
@@ -134,6 +161,28 @@ public class PelangganController {
                 }
                 return ps.executeUpdate() > 0;
             }
+=======
+        String queryInsert = "INSERT INTO pelanggan (nik, nama_pelanggan, alamat, no_telepon, email, "
+                           + "foto_ktp, foto_sim, foto_pelanggan) "
+                           + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+
+        try (Connection dbConn = Koneksi.getConnection();
+             PreparedStatement stmtInsert = dbConn.prepareStatement(queryInsert)) {
+
+            stmtInsert.setString(1, newCustomer.getNik().trim());
+            stmtInsert.setString(2, newCustomer.getNamaPelanggan().trim());
+            stmtInsert.setString(3, newCustomer.getAlamat());
+            stmtInsert.setString(4, newCustomer.getNoTelepon());
+            stmtInsert.setString(5, newCustomer.getEmail());
+            stmtInsert.setString(6, newCustomer.getFotoKtp());
+            stmtInsert.setString(7, newCustomer.getFotoSim());
+            stmtInsert.setString(8, newCustomer.getFotoPelanggan());
+
+            return stmtInsert.executeUpdate() > 0;
+        } catch (SQLException ex) {
+            System.err.println("Gagal menambah pelanggan: " + ex.getMessage());
+            return false;
+>>>>>>> Stashed changes
         }
     }
 
@@ -155,6 +204,7 @@ public class PelangganController {
             tambahKolomJikaAda(kolom, namaKolom, nilai, "foto_sim", pelanggan.getFotoSim());
             tambahKolomJikaAda(kolom, namaKolom, nilai, "foto_pelanggan", pelanggan.getFotoPelanggan());
 
+<<<<<<< Updated upstream
             StringBuilder sql = new StringBuilder("UPDATE pelanggan SET ");
             for (int i = 0; i < namaKolom.size(); i++) {
                 if (i > 0) sql.append(", ");
@@ -169,6 +219,29 @@ public class PelangganController {
                 ps.setInt(nilai.size() + 1, pelanggan.getIdPelanggan());
                 return ps.executeUpdate() > 0;
             }
+=======
+        String queryUpdate = "UPDATE pelanggan SET nik = ?, nama_pelanggan = ?, alamat = ?, "
+                           + "no_telepon = ?, email = ?, foto_ktp = ?, foto_sim = ?, foto_pelanggan = ? "
+                           + "WHERE id_pelanggan = ?";
+
+        try (Connection dbConn = Koneksi.getConnection();
+             PreparedStatement stmtUpdate = dbConn.prepareStatement(queryUpdate)) {
+
+            stmtUpdate.setString(1, updatedCustomer.getNik().trim());
+            stmtUpdate.setString(2, updatedCustomer.getNamaPelanggan().trim());
+            stmtUpdate.setString(3, updatedCustomer.getAlamat());
+            stmtUpdate.setString(4, updatedCustomer.getNoTelepon());
+            stmtUpdate.setString(5, updatedCustomer.getEmail());
+            stmtUpdate.setString(6, updatedCustomer.getFotoKtp());
+            stmtUpdate.setString(7, updatedCustomer.getFotoSim());
+            stmtUpdate.setString(8, updatedCustomer.getFotoPelanggan());
+            stmtUpdate.setInt(9, updatedCustomer.getIdPelanggan());
+
+            return stmtUpdate.executeUpdate() > 0;
+        } catch (SQLException ex) {
+            System.err.println("Gagal memperbarui pelanggan: " + ex.getMessage());
+            return false;
+>>>>>>> Stashed changes
         }
     }
 
@@ -184,6 +257,7 @@ public class PelangganController {
         }
     }
 
+<<<<<<< Updated upstream
     private Set<String> getColumns(Connection conn) throws SQLException {
         Set<String> kolom = new HashSet<>();
         try (ResultSet rs = conn.getMetaData().getColumns(conn.getCatalog(), null, "pelanggan", null)) {
@@ -192,6 +266,23 @@ public class PelangganController {
             }
         }
         return kolom;
+=======
+    // Mapping baris ResultSet ke objek model Pelanggan
+    private Pelanggan mapResultSetToPelanggan(ResultSet rsData) throws SQLException {
+        Pelanggan customerObj = new Pelanggan();
+        customerObj.setIdPelanggan(rsData.getInt("id_pelanggan"));
+        customerObj.setNik(rsData.getString("nik"));
+        customerObj.setNamaPelanggan(rsData.getString("nama_pelanggan"));
+        customerObj.setAlamat(rsData.getString("alamat"));
+        customerObj.setNoTelepon(rsData.getString("no_telepon"));
+        customerObj.setEmail(rsData.getString("email"));
+        customerObj.setFotoKtp(rsData.getString("foto_ktp"));
+        customerObj.setFotoSim(rsData.getString("foto_sim"));
+        customerObj.setFotoPelanggan(rsData.getString("foto_pelanggan"));
+        customerObj.setCreatedAt(rsData.getTimestamp("created_at"));
+        customerObj.setUpdatedAt(rsData.getTimestamp("updated_at"));
+        return customerObj;
+>>>>>>> Stashed changes
     }
 
     private void tambahKolomJikaAda(Set<String> kolom, List<String> namaKolom,
