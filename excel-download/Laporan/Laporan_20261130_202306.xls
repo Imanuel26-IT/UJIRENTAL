@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+  <Worksheet ss:Name="Laporan">
+    <Table>
+      <Row><Cell><Data ss:Type="String">Jenis Laporan</Data></Cell><Cell><Data ss:Type="String">Semua Transaksi</Data></Cell></Row>
+      <Row><Cell><Data ss:Type="String">Periode</Data></Cell><Cell><Data ss:Type="String">01-11-2026 s/d 30-11-2026</Data></Cell></Row>
+      <Row><Cell><Data ss:Type="String">Total Pendapatan</Data></Cell><Cell><Data ss:Type="String">Rp466.400.000,00</Data></Cell><Cell><Data ss:Type="String">Total Transaksi</Data></Cell><Cell><Data ss:Type="String">5</Data></Cell><Cell><Data ss:Type="String">Mobil Tersewa</Data></Cell><Cell><Data ss:Type="String">3</Data></Cell><Cell><Data ss:Type="String">Gratis Loyalty</Data></Cell><Cell><Data ss:Type="String">0</Data></Cell></Row>
+      <Row></Row>
+      <Row><Cell><Data ss:Type="String">ID</Data></Cell><Cell><Data ss:Type="String">Pelanggan</Data></Cell><Cell><Data ss:Type="String">Mobil</Data></Cell><Cell><Data ss:Type="String">Tanggal Sewa</Data></Cell><Cell><Data ss:Type="String">Tanggal Kembali</Data></Cell><Cell><Data ss:Type="String">Lama Sewa</Data></Cell><Cell><Data ss:Type="String">Total</Data></Cell><Cell><Data ss:Type="String">Denda</Data></Cell><Cell><Data ss:Type="String">Status</Data></Cell></Row>
+      <Row><Cell><Data ss:Type="String">9</Data></Cell><Cell><Data ss:Type="String">Budi</Data></Cell><Cell><Data ss:Type="String">Daihatsu Xenia - H 2345 CD</Data></Cell><Cell><Data ss:Type="String">2026-11-30</Data></Cell><Cell><Data ss:Type="String">2026-12-06</Data></Cell><Cell><Data ss:Type="String">6</Data></Cell><Cell><Data ss:Type="String">Rp1.950.000,00</Data></Cell><Cell><Data ss:Type="String">Rp0,00</Data></Cell><Cell><Data ss:Type="String">Sedang Berjalan</Data></Cell></Row>
+      <Row><Cell><Data ss:Type="String">6</Data></Cell><Cell><Data ss:Type="String">Budi</Data></Cell><Cell><Data ss:Type="String">Daihatsu Xenia - H 2345 CD</Data></Cell><Cell><Data ss:Type="String">2026-11-30</Data></Cell><Cell><Data ss:Type="String">2026-12-10</Data></Cell><Cell><Data ss:Type="String">10</Data></Cell><Cell><Data ss:Type="String">Rp3.250.000,00</Data></Cell><Cell><Data ss:Type="String">Rp0,00</Data></Cell><Cell><Data ss:Type="String">Selesai</Data></Cell></Row>
+      <Row><Cell><Data ss:Type="String">3</Data></Cell><Cell><Data ss:Type="String">Nadia Kusuma</Data></Cell><Cell><Data ss:Type="String">Toyota Avanza - H 1234 AB</Data></Cell><Cell><Data ss:Type="String">2026-11-30</Data></Cell><Cell><Data ss:Type="String">2026-12-09</Data></Cell><Cell><Data ss:Type="String">9</Data></Cell><Cell><Data ss:Type="String">Rp3.150.000,00</Data></Cell><Cell><Data ss:Type="String">Rp0,00</Data></Cell><Cell><Data ss:Type="String">Selesai</Data></Cell></Row>
+      <Row><Cell><Data ss:Type="String">2</Data></Cell><Cell><Data ss:Type="String">Dimas Hermawan</Data></Cell><Cell><Data ss:Type="String">Honda Brio - H 3456 EF</Data></Cell><Cell><Data ss:Type="String">2026-11-30</Data></Cell><Cell><Data ss:Type="String">2026-12-12</Data></Cell><Cell><Data ss:Type="String">12</Data></Cell><Cell><Data ss:Type="String">Rp330.000.000,00</Data></Cell><Cell><Data ss:Type="String">Rp0,00</Data></Cell><Cell><Data ss:Type="String">Selesai</Data></Cell></Row>
+      <Row><Cell><Data ss:Type="String">1</Data></Cell><Cell><Data ss:Type="String">Budi</Data></Cell><Cell><Data ss:Type="String">Daihatsu Xenia - H 2345 CD</Data></Cell><Cell><Data ss:Type="String">2026-11-30</Data></Cell><Cell><Data ss:Type="String">2026-12-04</Data></Cell><Cell><Data ss:Type="String">4</Data></Cell><Cell><Data ss:Type="String">Rp130.000.000,00</Data></Cell><Cell><Data ss:Type="String">Rp0,00</Data></Cell><Cell><Data ss:Type="String">Selesai</Data></Cell></Row>
+    </Table>
+  </Worksheet>
+</Workbook>

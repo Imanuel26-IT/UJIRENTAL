@@ -16,6 +16,7 @@ import javax.swing.JFileChooser;
 import javax.swing.JOptionPane;
 import javax.swing.JTextField;
 import javax.swing.filechooser.FileNameExtensionFilter;
+import java.sql.SQLException;
 
 /**
  *
@@ -112,6 +113,7 @@ public class FormTambahPelanggan extends javax.swing.JDialog {
         String nik = txtfNIK.getText().trim();
         String noHp = txtfHP.getText().trim();
         String alamat = txtfAlamat.getText().trim();
+        String email = txtfEmail.getText().trim();
 
         if (nama.isEmpty() || nik.isEmpty() || noHp.isEmpty()) {
             JOptionPane.showMessageDialog(
@@ -122,7 +124,18 @@ public class FormTambahPelanggan extends javax.swing.JDialog {
             );
             return;
         }
-        
+
+        if (!email.isEmpty() && !email.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Format email tidak valid.",
+                    "Validasi Data",
+                    JOptionPane.WARNING_MESSAGE
+            );
+            txtfEmail.requestFocusInWindow();
+            return;
+        }
+
         String savedKtpPath = copyImageToProjectUploads(txtfKTP.getText().trim(), "fotoKTP", "ktp");
         String savedSimPath = copyImageToProjectUploads(txtfSIM.getText().trim(), "fotoSIM", "sim");
         String savedFotoPath = copyImageToProjectUploads(txtfFoto.getText().trim(), "fotoPelanggan", "pelanggan");
@@ -132,21 +145,31 @@ public class FormTambahPelanggan extends javax.swing.JDialog {
         newCustomer.setNik(nik);
         newCustomer.setNoTelepon(noHp);
         newCustomer.setAlamat(alamat);
-        newCustomer.setEmail("");
+        newCustomer.setEmail(email);
         newCustomer.setFotoKtp(savedKtpPath);
         newCustomer.setFotoSim(savedSimPath);
         newCustomer.setFotoPelanggan(savedFotoPath);
 
-        boolean inserted = customerController.tambahPelanggan(newCustomer);
-        if (inserted) {
-            dataSaved = true;
-            JOptionPane.showMessageDialog(this, "Data pelanggan baru berhasil ditambahkan.");
-            dispose();
-        } else {
+        try {
+            boolean inserted = customerController.tambahPelanggan(newCustomer);
+            if (inserted) {
+                dataSaved = true;
+                JOptionPane.showMessageDialog(this, "Data pelanggan baru berhasil ditambahkan.");
+                dispose();
+            } else {
+                JOptionPane.showMessageDialog(
+                        this,
+                        "Gagal menambahkan pelanggan. Periksa kembali NIK (tidak boleh duplikat) dan koneksi database.",
+                        "Gagal Simpan",
+                        JOptionPane.ERROR_MESSAGE
+                );
+            }
+        } catch (SQLException ex) {
+            logger.log(java.util.logging.Level.SEVERE, "Error SQL saat menyimpan pelanggan baru", ex);
             JOptionPane.showMessageDialog(
                     this,
-                    "Gagal menambahkan pelanggan. Periksa kembali NIK (tidak boleh duplikat) dan koneksi database.",
-                    "Gagal Simpan",
+                    "Terjadi kesalahan database saat menyimpan pelanggan: " + ex.getMessage(),
+                    "Error Database",
                     JOptionPane.ERROR_MESSAGE
             );
         }
@@ -183,6 +206,8 @@ public class FormTambahPelanggan extends javax.swing.JDialog {
         btnClearSIM = new javax.swing.JButton();
         btnClearFotoPelanggan = new javax.swing.JButton();
         btnTambahPelanggan = new javax.swing.JButton();
+        txtEmail = new javax.swing.JLabel();
+        txtfEmail = new javax.swing.JTextField();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
 
@@ -225,48 +250,60 @@ public class FormTambahPelanggan extends javax.swing.JDialog {
         btnTambahPelanggan.setText("Tambah Pelanggan");
         btnTambahPelanggan.addActionListener(this::btnTambahPelangganActionPerformed);
 
+        txtEmail.setText("Email:");
+
+        txtfEmail.addActionListener(this::txtfEmailActionPerformed);
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+            .addGroup(layout.createSequentialGroup()
                 .addGap(18, 18, 18)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addComponent(btnTambahPelanggan, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addGroup(javax.swing.GroupLayout.Alignment.LEADING, layout.createSequentialGroup()
-                        .addComponent(txtForm)
-                        .addGap(0, 0, Short.MAX_VALUE))
-                    .addGroup(javax.swing.GroupLayout.Alignment.LEADING, layout.createSequentialGroup()
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createSequentialGroup()
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(txtNamaPelanggan)
-                            .addComponent(txtNIK)
-                            .addComponent(txtHp)
-                            .addComponent(txtAlamat)
                             .addComponent(txtFotoKTP)
                             .addComponent(txtSIM)
                             .addComponent(txtFotoPelanggan))
-                        .addGap(18, 18, 18)
+                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addGroup(layout.createSequentialGroup()
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(txtfNIK, javax.swing.GroupLayout.Alignment.TRAILING)
-                            .addComponent(txtfNama)
                             .addGroup(layout.createSequentialGroup()
-                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                                    .addComponent(txtfFoto, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, 198, Short.MAX_VALUE)
-                                    .addComponent(txtfSIM, javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addComponent(txtfKTP, javax.swing.GroupLayout.Alignment.LEADING))
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                                    .addComponent(btnPilihSIM, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.PREFERRED_SIZE, 1, Short.MAX_VALUE)
-                                    .addComponent(btnPilihKTP, javax.swing.GroupLayout.PREFERRED_SIZE, 66, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addComponent(btnPilihFotoPelanggan, javax.swing.GroupLayout.PREFERRED_SIZE, 1, Short.MAX_VALUE))
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                                    .addComponent(btnClearSIM, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.PREFERRED_SIZE, 1, Short.MAX_VALUE)
-                                    .addComponent(btnClearKTP, javax.swing.GroupLayout.PREFERRED_SIZE, 66, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                    .addComponent(btnClearFotoPelanggan, javax.swing.GroupLayout.PREFERRED_SIZE, 1, Short.MAX_VALUE)))
-                            .addComponent(txtfAlamat)
-                            .addComponent(txtfHP))))
-                .addGap(23, 23, 23))
+                                .addComponent(txtForm)
+                                .addGap(0, 0, Short.MAX_VALUE))
+                            .addGroup(layout.createSequentialGroup()
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(txtNamaPelanggan)
+                                    .addComponent(txtNIK)
+                                    .addComponent(txtHp)
+                                    .addComponent(txtAlamat)
+                                    .addComponent(txtEmail))
+                                .addGap(18, 18, 18)
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addGroup(layout.createSequentialGroup()
+                                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                                            .addComponent(txtfFoto, javax.swing.GroupLayout.Alignment.LEADING)
+                                            .addComponent(txtfSIM, javax.swing.GroupLayout.Alignment.LEADING)
+                                            .addComponent(txtfKTP, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.PREFERRED_SIZE, 198, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                                            .addComponent(btnPilihSIM, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.PREFERRED_SIZE, 1, Short.MAX_VALUE)
+                                            .addComponent(btnPilihKTP, javax.swing.GroupLayout.PREFERRED_SIZE, 66, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                            .addComponent(btnPilihFotoPelanggan, javax.swing.GroupLayout.PREFERRED_SIZE, 66, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                                            .addComponent(btnClearSIM, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.PREFERRED_SIZE, 1, Short.MAX_VALUE)
+                                            .addComponent(btnClearKTP, javax.swing.GroupLayout.PREFERRED_SIZE, 66, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                            .addComponent(btnClearFotoPelanggan, javax.swing.GroupLayout.PREFERRED_SIZE, 66, javax.swing.GroupLayout.PREFERRED_SIZE))
+                                        .addGap(0, 0, Short.MAX_VALUE))
+                                    .addComponent(txtfEmail)
+                                    .addComponent(txtfNIK, javax.swing.GroupLayout.Alignment.TRAILING)
+                                    .addComponent(txtfNama)
+                                    .addComponent(txtfAlamat)
+                                    .addComponent(txtfHP)))
+                            .addComponent(btnTambahPelanggan, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                        .addGap(23, 23, 23))))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -291,6 +328,10 @@ public class FormTambahPelanggan extends javax.swing.JDialog {
                     .addComponent(txtfAlamat, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(txtEmail)
+                    .addComponent(txtfEmail, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(txtFotoKTP)
                     .addComponent(txtfKTP, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnPilihKTP)
@@ -310,7 +351,7 @@ public class FormTambahPelanggan extends javax.swing.JDialog {
                         .addComponent(btnClearFotoPelanggan)))
                 .addGap(18, 18, 18)
                 .addComponent(btnTambahPelanggan, javax.swing.GroupLayout.PREFERRED_SIZE, 56, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(26, Short.MAX_VALUE))
+                .addContainerGap(32, Short.MAX_VALUE))
         );
 
         pack();
@@ -345,6 +386,10 @@ public class FormTambahPelanggan extends javax.swing.JDialog {
         // TODO: txtfKTP.requestFocusInWindow();
         saveNewCustomer();
     }//GEN-LAST:event_btnTambahPelangganActionPerformed
+
+    private void txtfEmailActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtfEmailActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtfEmailActionPerformed
 
     /**
      * @param args the command line arguments
@@ -402,6 +447,7 @@ public class FormTambahPelanggan extends javax.swing.JDialog {
     private javax.swing.JButton btnPilihSIM;
     private javax.swing.JButton btnTambahPelanggan;
     private javax.swing.JLabel txtAlamat;
+    private javax.swing.JLabel txtEmail;
     private javax.swing.JLabel txtForm;
     private javax.swing.JLabel txtFotoKTP;
     private javax.swing.JLabel txtFotoPelanggan;
@@ -410,6 +456,7 @@ public class FormTambahPelanggan extends javax.swing.JDialog {
     private javax.swing.JLabel txtNamaPelanggan;
     private javax.swing.JLabel txtSIM;
     private javax.swing.JTextField txtfAlamat;
+    private javax.swing.JTextField txtfEmail;
     private javax.swing.JTextField txtfFoto;
     private javax.swing.JTextField txtfHP;
     private javax.swing.JTextField txtfKTP;

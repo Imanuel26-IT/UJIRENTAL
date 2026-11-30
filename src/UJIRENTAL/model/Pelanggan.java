@@ -15,10 +15,7 @@ public class Pelanggan {
     private String fotoKtp;
     private String fotoSim;
     private String fotoPelanggan;
-<<<<<<< Updated upstream
 
-=======
->>>>>>> Stashed changes
     private Timestamp createdAt;
     private Timestamp updatedAt;
 
@@ -36,13 +33,7 @@ public class Pelanggan {
         this.fotoKtp = fotoKtp;
     }
 
-<<<<<<< Updated upstream
-    // Identitas
-    public int getIdPelanggan() {
-        return idPelanggan;
-    }
-=======
-    public Pelanggan(int idPelanggan, String nik, String namaPelanggan, String alamat, 
+    public Pelanggan(int idPelanggan, String nik, String namaPelanggan, String alamat,
                      String noTelepon, String email, String fotoKtp, String fotoSim, String fotoPelanggan) {
         this.idPelanggan = idPelanggan;
         this.nik = nik;
@@ -55,9 +46,10 @@ public class Pelanggan {
         this.fotoPelanggan = fotoPelanggan;
     }
 
-    public int getIdPelanggan() { return idPelanggan; }
-    public void setIdPelanggan(int idPelanggan) { this.idPelanggan = idPelanggan; }
->>>>>>> Stashed changes
+    // Identitas
+    public int getIdPelanggan() {
+        return idPelanggan;
+    }
 
     public void setIdPelanggan(int idPelanggan) {
         this.idPelanggan = idPelanggan;
@@ -84,20 +76,9 @@ public class Pelanggan {
         return alamat;
     }
 
-<<<<<<< Updated upstream
     public void setAlamat(String alamat) {
         this.alamat = alamat;
     }
-=======
-    public String getFotoSim() { return fotoSim; }
-    public void setFotoSim(String fotoSim) { this.fotoSim = fotoSim; }
-
-    public String getFotoPelanggan() { return fotoPelanggan; }
-    public void setFotoPelanggan(String fotoPelanggan) { this.fotoPelanggan = fotoPelanggan; }
-
-    public Timestamp getCreatedAt() { return createdAt; }
-    public void setCreatedAt(Timestamp createdAt) { this.createdAt = createdAt; }
->>>>>>> Stashed changes
 
     public String getNoTelepon() {
         return noTelepon;

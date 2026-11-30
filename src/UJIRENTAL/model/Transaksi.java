@@ -41,6 +41,14 @@ public class Transaksi {
         this.statusTransaksi = statusTransaksi;
     }
 
+    public Transaksi(int idTransaksi, String platNomor, int idPelanggan, String namaPelanggan,
+                     Date tanggalSewa, Date tanggalKembali, int lamaSewa, BigDecimal totalHarga,
+                     BigDecimal denda, String statusTransaksi) {
+        this(idTransaksi, platNomor, idPelanggan, tanggalSewa, tanggalKembali, lamaSewa,
+                totalHarga, denda, statusTransaksi);
+        this.namaPelanggan = namaPelanggan;
+    }
+
     // Identitas
     public int getIdTransaksi() {
         return idTransaksi;

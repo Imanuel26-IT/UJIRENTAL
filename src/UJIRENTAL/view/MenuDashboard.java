@@ -4,13 +4,12 @@
  */
 package UJIRENTAL.view;
 
-<<<<<<< Updated upstream
-=======
 import UJIRENTAL.controller.PelangganController;
 import UJIRENTAL.model.Pelanggan;
+import java.sql.SQLException;
 import java.util.List;
+import javax.swing.JOptionPane;
 
->>>>>>> Stashed changes
 /**
  *
  * @author IMANUEL VALEN LINGGI
@@ -18,6 +17,7 @@ import java.util.List;
 public class MenuDashboard extends javax.swing.JPanel {
 
     private final DashboardFrame dashboardFrame;
+    private final PelangganController pelangganController = new PelangganController();
 
     /**
      * Creates new form MenuDashboard
@@ -29,6 +29,21 @@ public class MenuDashboard extends javax.swing.JPanel {
     public MenuDashboard(DashboardFrame dashboardFrame) {
         this.dashboardFrame = dashboardFrame;
         initComponents();
+        muatTotalPelanggan();
+    }
+
+    private void muatTotalPelanggan() {
+        try {
+            List<Pelanggan> daftarPelanggan = pelangganController.getAllPelanggan();
+            jLabel11.setText(String.valueOf(daftarPelanggan.size()));
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Gagal memuat total pelanggan: " + ex.getMessage(),
+                    "Error Database",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
     }
 
     /**
@@ -354,11 +369,6 @@ public class MenuDashboard extends javax.swing.JPanel {
     }//GEN-LAST:event_btnTambahMobilActionPerformed
 
     private void btnTambahPelangganActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahPelangganActionPerformed
-<<<<<<< Updated upstream
-        if (dashboardFrame != null) {
-            dashboardFrame.tampilkanMenu(DashboardFrame.CARD_PELANGGAN, "Pelanggan");
-=======
-        // TODO: Buka window FormTambahPelanggan dan perbarui total pelanggan jika berhasil disimpan
         java.awt.Window ownerWindow = javax.swing.SwingUtilities.getWindowAncestor(this);
         java.awt.Frame parentFrame = (ownerWindow instanceof java.awt.Frame)
                 ? (java.awt.Frame) ownerWindow
@@ -369,7 +379,6 @@ public class MenuDashboard extends javax.swing.JPanel {
 
         if (formTambah.isDataSaved()) {
             muatTotalPelanggan();
->>>>>>> Stashed changes
         }
     }//GEN-LAST:event_btnTambahPelangganActionPerformed
 

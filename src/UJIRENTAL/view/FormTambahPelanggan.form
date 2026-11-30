@@ -23,53 +23,65 @@
   <Layout>
     <DimensionLayout dim="0">
       <Group type="103" groupAlignment="0" attributes="0">
-          <Group type="102" alignment="1" attributes="0">
+          <Group type="102" alignment="0" attributes="0">
               <EmptySpace min="-2" pref="18" max="-2" attributes="0"/>
-              <Group type="103" groupAlignment="1" attributes="0">
-                  <Component id="btnTambahPelanggan" max="32767" attributes="0"/>
-                  <Group type="102" alignment="0" attributes="0">
-                      <Component id="txtForm" min="-2" max="-2" attributes="0"/>
-                      <EmptySpace min="0" pref="0" max="32767" attributes="0"/>
-                  </Group>
-                  <Group type="102" alignment="0" attributes="0">
+              <Group type="103" groupAlignment="0" attributes="0">
+                  <Group type="102" attributes="0">
                       <Group type="103" groupAlignment="0" attributes="0">
-                          <Component id="txtNamaPelanggan" alignment="0" min="-2" max="-2" attributes="0"/>
-                          <Component id="txtNIK" alignment="0" min="-2" max="-2" attributes="0"/>
-                          <Component id="txtHp" alignment="0" min="-2" max="-2" attributes="0"/>
-                          <Component id="txtAlamat" alignment="0" min="-2" max="-2" attributes="0"/>
                           <Component id="txtFotoKTP" alignment="0" min="-2" max="-2" attributes="0"/>
                           <Component id="txtSIM" alignment="0" min="-2" max="-2" attributes="0"/>
                           <Component id="txtFotoPelanggan" alignment="0" min="-2" max="-2" attributes="0"/>
                       </Group>
-                      <EmptySpace min="-2" pref="18" max="-2" attributes="0"/>
+                      <EmptySpace max="32767" attributes="0"/>
+                  </Group>
+                  <Group type="102" attributes="0">
                       <Group type="103" groupAlignment="0" attributes="0">
-                          <Component id="txtfNIK" alignment="1" max="32767" attributes="0"/>
-                          <Component id="txtfNama" max="32767" attributes="0"/>
                           <Group type="102" alignment="0" attributes="0">
-                              <Group type="103" groupAlignment="1" max="-2" attributes="0">
-                                  <Component id="txtfFoto" alignment="0" pref="198" max="32767" attributes="0"/>
-                                  <Component id="txtfSIM" alignment="0" max="32767" attributes="0"/>
-                                  <Component id="txtfKTP" alignment="0" max="32767" attributes="0"/>
+                              <Component id="txtForm" min="-2" max="-2" attributes="0"/>
+                              <EmptySpace min="0" pref="0" max="32767" attributes="0"/>
+                          </Group>
+                          <Group type="102" alignment="0" attributes="0">
+                              <Group type="103" groupAlignment="0" attributes="0">
+                                  <Component id="txtNamaPelanggan" alignment="0" min="-2" max="-2" attributes="0"/>
+                                  <Component id="txtNIK" alignment="0" min="-2" max="-2" attributes="0"/>
+                                  <Component id="txtHp" alignment="0" min="-2" max="-2" attributes="0"/>
+                                  <Component id="txtAlamat" alignment="0" min="-2" max="-2" attributes="0"/>
+                                  <Component id="txtEmail" alignment="0" min="-2" max="-2" attributes="0"/>
                               </Group>
-                              <EmptySpace max="-2" attributes="0"/>
-                              <Group type="103" groupAlignment="1" max="-2" attributes="0">
-                                  <Component id="btnPilihSIM" alignment="0" pref="0" max="32767" attributes="0"/>
-                                  <Component id="btnPilihKTP" min="-2" pref="66" max="-2" attributes="0"/>
-                                  <Component id="btnPilihFotoPelanggan" pref="0" max="32767" attributes="0"/>
-                              </Group>
-                              <EmptySpace max="-2" attributes="0"/>
-                              <Group type="103" groupAlignment="1" max="-2" attributes="0">
-                                  <Component id="btnClearSIM" alignment="0" pref="0" max="32767" attributes="0"/>
-                                  <Component id="btnClearKTP" min="-2" pref="66" max="-2" attributes="0"/>
-                                  <Component id="btnClearFotoPelanggan" pref="0" max="32767" attributes="0"/>
+                              <EmptySpace min="-2" pref="18" max="-2" attributes="0"/>
+                              <Group type="103" groupAlignment="0" attributes="0">
+                                  <Group type="102" attributes="0">
+                                      <Group type="103" groupAlignment="1" max="-2" attributes="0">
+                                          <Component id="txtfFoto" alignment="0" max="32767" attributes="0"/>
+                                          <Component id="txtfSIM" alignment="0" max="32767" attributes="0"/>
+                                          <Component id="txtfKTP" alignment="0" min="-2" pref="198" max="-2" attributes="0"/>
+                                      </Group>
+                                      <EmptySpace max="-2" attributes="0"/>
+                                      <Group type="103" groupAlignment="1" max="-2" attributes="0">
+                                          <Component id="btnPilihSIM" alignment="0" pref="0" max="32767" attributes="0"/>
+                                          <Component id="btnPilihKTP" min="-2" pref="66" max="-2" attributes="0"/>
+                                          <Component id="btnPilihFotoPelanggan" min="-2" pref="66" max="-2" attributes="0"/>
+                                      </Group>
+                                      <EmptySpace max="-2" attributes="0"/>
+                                      <Group type="103" groupAlignment="1" max="-2" attributes="0">
+                                          <Component id="btnClearSIM" alignment="0" pref="0" max="32767" attributes="0"/>
+                                          <Component id="btnClearKTP" min="-2" pref="66" max="-2" attributes="0"/>
+                                          <Component id="btnClearFotoPelanggan" min="-2" pref="66" max="-2" attributes="0"/>
+                                      </Group>
+                                      <EmptySpace min="0" pref="0" max="32767" attributes="0"/>
+                                  </Group>
+                                  <Component id="txtfEmail" alignment="0" max="32767" attributes="0"/>
+                                  <Component id="txtfNIK" alignment="1" max="32767" attributes="0"/>
+                                  <Component id="txtfNama" max="32767" attributes="0"/>
+                                  <Component id="txtfAlamat" alignment="0" max="32767" attributes="0"/>
+                                  <Component id="txtfHP" alignment="0" max="32767" attributes="0"/>
                               </Group>
                           </Group>
-                          <Component id="txtfAlamat" alignment="0" max="32767" attributes="0"/>
-                          <Component id="txtfHP" alignment="0" max="32767" attributes="0"/>
+                          <Component id="btnTambahPelanggan" alignment="0" max="32767" attributes="0"/>
                       </Group>
+                      <EmptySpace min="23" pref="23" max="-2" attributes="0"/>
                   </Group>
               </Group>
-              <EmptySpace min="-2" pref="23" max="-2" attributes="0"/>
           </Group>
       </Group>
     </DimensionLayout>
@@ -100,6 +112,11 @@
               </Group>
               <EmptySpace type="unrelated" max="-2" attributes="0"/>
               <Group type="103" groupAlignment="3" attributes="0">
+                  <Component id="txtEmail" alignment="3" min="-2" max="-2" attributes="0"/>
+                  <Component id="txtfEmail" alignment="3" min="-2" max="-2" attributes="0"/>
+              </Group>
+              <EmptySpace type="unrelated" max="-2" attributes="0"/>
+              <Group type="103" groupAlignment="3" attributes="0">
                   <Component id="txtFotoKTP" alignment="3" min="-2" max="-2" attributes="0"/>
                   <Component id="txtfKTP" alignment="3" min="-2" max="-2" attributes="0"/>
                   <Component id="btnPilihKTP" alignment="3" min="-2" max="-2" attributes="0"/>
@@ -115,7 +132,7 @@
               <EmptySpace type="unrelated" max="-2" attributes="0"/>
               <Group type="103" groupAlignment="0" attributes="0">
                   <Component id="txtFotoPelanggan" min="-2" max="-2" attributes="0"/>
-                  <Group type="103" groupAlignment="3" attributes="0">
+                  <Group type="103" alignment="0" groupAlignment="3" attributes="0">
                       <Component id="txtfFoto" alignment="3" min="-2" max="-2" attributes="0"/>
                       <Component id="btnPilihFotoPelanggan" alignment="3" min="-2" max="-2" attributes="0"/>
                       <Component id="btnClearFotoPelanggan" alignment="3" min="-2" max="-2" attributes="0"/>
@@ -123,7 +140,7 @@
               </Group>
               <EmptySpace type="separate" max="-2" attributes="0"/>
               <Component id="btnTambahPelanggan" min="-2" pref="56" max="-2" attributes="0"/>
-              <EmptySpace pref="26" max="32767" attributes="0"/>
+              <EmptySpace pref="32" max="32767" attributes="0"/>
           </Group>
       </Group>
     </DimensionLayout>
@@ -237,6 +254,16 @@
       </Properties>
       <Events>
         <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnTambahPelangganActionPerformed"/>
+      </Events>
+    </Component>
+    <Component class="javax.swing.JLabel" name="txtEmail">
+      <Properties>
+        <Property name="text" type="java.lang.String" value="Email:"/>
+      </Properties>
+    </Component>
+    <Component class="javax.swing.JTextField" name="txtfEmail">
+      <Events>
+        <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="txtfEmailActionPerformed"/>
       </Events>
     </Component>
   </SubComponents>
