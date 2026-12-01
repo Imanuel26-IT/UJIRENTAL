@@ -391,32 +391,29 @@ public class Laporan extends javax.swing.JPanel {
     }//GEN-LAST:event_txtPeriode2ActionPerformed
 
     private void btnNotifikasiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNotifikasiActionPerformed
-        // Notifikasi
-        try {
-    String sql = "SELECT COUNT(*) AS jumlah FROM transaksi WHERE status = 'Disewa' AND tgl_kembali < CURDATE()";
+        String sql = "SELECT COUNT(*) AS jumlah FROM transaksi WHERE status_transaksi = 'Sedang Berjalan' AND tanggal_kembali < CURDATE()";
 
-    java.sql.Connection conn = UJIRENTAL.util.Koneksi.getConnection(); 
-    java.sql.Statement st = conn.createStatement();
-    java.sql.ResultSet rs = st.executeQuery(sql);
+        try (java.sql.Connection conn = UJIRENTAL.util.Koneksi.getConnection();
+             java.sql.PreparedStatement ps = conn.prepareStatement(sql);
+             java.sql.ResultSet rs = ps.executeQuery()) {
 
-    if (rs.next()) {
-        int totalTelat = rs.getInt("jumlah");
-        if (totalTelat > 0) {
-            javax.swing.JOptionPane.showMessageDialog(this, 
-                "PERINGATAN: Ada " + totalTelat + " mobil yang melewati batas tanggal pengembalian!", 
-                "Notifikasi Rental", 
-                javax.swing.JOptionPane.WARNING_MESSAGE);
-        } else {
-            javax.swing.JOptionPane.showMessageDialog(this, 
-                "Aman! Tidak ada transaksi yang melewati batas waktu pengembalian.", 
-                "Notifikasi Rental", 
-                javax.swing.JOptionPane.INFORMATION_MESSAGE);
+            if (rs.next()) {
+                int totalTelat = rs.getInt("jumlah");
+                if (totalTelat > 0) {
+                    JOptionPane.showMessageDialog(this,
+                        "PERINGATAN: Ada " + totalTelat + " mobil yang melewati batas tanggal pengembalian!",
+                        "Notifikasi Rental",
+                        JOptionPane.WARNING_MESSAGE);
+                } else {
+                    JOptionPane.showMessageDialog(this,
+                        "Aman! Tidak ada transaksi yang melewati batas waktu pengembalian.",
+                        "Notifikasi Rental",
+                        JOptionPane.INFORMATION_MESSAGE);
+                }
+            }
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(this, "Gagal mengecek notifikasi: " + e.getMessage());
         }
-    }
-} catch (Exception e) {
-    javax.swing.JOptionPane.showMessageDialog(this, "Gagal mengecek notifikasi: " + e.getMessage());
-}
-        
     }//GEN-LAST:event_btnNotifikasiActionPerformed
 
     private void aturPeriodeAwal() {
