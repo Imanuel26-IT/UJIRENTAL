@@ -119,6 +119,7 @@ public class Laporan extends javax.swing.JPanel {
         jPanel7 = new javax.swing.JPanel();
         jScrollPane2 = new javax.swing.JScrollPane();
         tblDetailLaporan = new javax.swing.JTable();
+        btnNotifikasi = new javax.swing.JButton();
 
         jLabel1.setText("Jenis Laporan :");
 
@@ -310,13 +311,16 @@ public class Laporan extends javax.swing.JPanel {
                 .addContainerGap())
         );
 
+        btnNotifikasi.setText("Notifikasi");
+        btnNotifikasi.addActionListener(this::btnNotifikasiActionPerformed);
+
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
         jPanel1Layout.setHorizontalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addContainerGap()
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                     .addGroup(jPanel1Layout.createSequentialGroup()
                         .addComponent(jLabel1)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
@@ -328,7 +332,9 @@ public class Laporan extends javax.swing.JPanel {
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(jLabel3)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(txtPeriode2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addComponent(txtPeriode2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(btnNotifikasi))
                     .addGroup(jPanel1Layout.createSequentialGroup()
                         .addGap(6, 6, 6)
                         .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
@@ -346,7 +352,8 @@ public class Laporan extends javax.swing.JPanel {
                     .addComponent(cmbJenisLaporan, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(txtPeriode1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jLabel3)
-                    .addComponent(txtPeriode2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(txtPeriode2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnNotifikasi))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
@@ -382,6 +389,35 @@ public class Laporan extends javax.swing.JPanel {
     private void txtPeriode2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtPeriode2ActionPerformed
         muatLaporan();
     }//GEN-LAST:event_txtPeriode2ActionPerformed
+
+    private void btnNotifikasiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNotifikasiActionPerformed
+        // Notifikasi
+        try {
+    String sql = "SELECT COUNT(*) AS jumlah FROM transaksi WHERE status = 'Disewa' AND tgl_kembali < CURDATE()";
+
+    java.sql.Connection conn = UJIRENTAL.util.Koneksi.getConnection(); 
+    java.sql.Statement st = conn.createStatement();
+    java.sql.ResultSet rs = st.executeQuery(sql);
+
+    if (rs.next()) {
+        int totalTelat = rs.getInt("jumlah");
+        if (totalTelat > 0) {
+            javax.swing.JOptionPane.showMessageDialog(this, 
+                "PERINGATAN: Ada " + totalTelat + " mobil yang melewati batas tanggal pengembalian!", 
+                "Notifikasi Rental", 
+                javax.swing.JOptionPane.WARNING_MESSAGE);
+        } else {
+            javax.swing.JOptionPane.showMessageDialog(this, 
+                "Aman! Tidak ada transaksi yang melewati batas waktu pengembalian.", 
+                "Notifikasi Rental", 
+                javax.swing.JOptionPane.INFORMATION_MESSAGE);
+        }
+    }
+} catch (Exception e) {
+    javax.swing.JOptionPane.showMessageDialog(this, "Gagal mengecek notifikasi: " + e.getMessage());
+}
+        
+    }//GEN-LAST:event_btnNotifikasiActionPerformed
 
     private void aturPeriodeAwal() {
         Calendar awalBulan = Calendar.getInstance();
@@ -515,6 +551,7 @@ public class Laporan extends javax.swing.JPanel {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnNotifikasi;
     private javax.swing.JComboBox<String> cmbJenisLaporan;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
