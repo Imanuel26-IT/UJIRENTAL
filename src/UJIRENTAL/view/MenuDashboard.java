@@ -4,6 +4,12 @@
  */
 package UJIRENTAL.view;
 
+import UJIRENTAL.controller.PelangganController;
+import UJIRENTAL.model.Pelanggan;
+import java.sql.SQLException;
+import java.util.List;
+import javax.swing.JOptionPane;
+
 /**
  *
  * @author IMANUEL VALEN LINGGI
@@ -11,6 +17,7 @@ package UJIRENTAL.view;
 public class MenuDashboard extends javax.swing.JPanel {
 
     private final DashboardFrame dashboardFrame;
+    private final PelangganController pelangganController = new PelangganController();
 
     /**
      * Creates new form MenuDashboard
@@ -22,6 +29,21 @@ public class MenuDashboard extends javax.swing.JPanel {
     public MenuDashboard(DashboardFrame dashboardFrame) {
         this.dashboardFrame = dashboardFrame;
         initComponents();
+        muatTotalPelanggan();
+    }
+
+    private void muatTotalPelanggan() {
+        try {
+            List<Pelanggan> daftarPelanggan = pelangganController.getAllPelanggan();
+            jLabel11.setText(String.valueOf(daftarPelanggan.size()));
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Gagal memuat total pelanggan: " + ex.getMessage(),
+                    "Error Database",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
     }
 
     /**
@@ -347,8 +369,16 @@ public class MenuDashboard extends javax.swing.JPanel {
     }//GEN-LAST:event_btnTambahMobilActionPerformed
 
     private void btnTambahPelangganActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnTambahPelangganActionPerformed
-        if (dashboardFrame != null) {
-            dashboardFrame.tampilkanMenu(DashboardFrame.CARD_PELANGGAN, "Pelanggan");
+        java.awt.Window ownerWindow = javax.swing.SwingUtilities.getWindowAncestor(this);
+        java.awt.Frame parentFrame = (ownerWindow instanceof java.awt.Frame)
+                ? (java.awt.Frame) ownerWindow
+                : null;
+
+        FormTambahPelanggan formTambah = new FormTambahPelanggan(parentFrame, true);
+        formTambah.setVisible(true);
+
+        if (formTambah.isDataSaved()) {
+            muatTotalPelanggan();
         }
     }//GEN-LAST:event_btnTambahPelangganActionPerformed
 

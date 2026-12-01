@@ -33,6 +33,19 @@ public class Pelanggan {
         this.fotoKtp = fotoKtp;
     }
 
+    public Pelanggan(int idPelanggan, String nik, String namaPelanggan, String alamat,
+                     String noTelepon, String email, String fotoKtp, String fotoSim, String fotoPelanggan) {
+        this.idPelanggan = idPelanggan;
+        this.nik = nik;
+        this.namaPelanggan = namaPelanggan;
+        this.alamat = alamat;
+        this.noTelepon = noTelepon;
+        this.email = email;
+        this.fotoKtp = fotoKtp;
+        this.fotoSim = fotoSim;
+        this.fotoPelanggan = fotoPelanggan;
+    }
+
     // Identitas
     public int getIdPelanggan() {
         return idPelanggan;

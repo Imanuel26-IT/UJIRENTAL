@@ -28,8 +28,8 @@ public class PelangganController {
             """;
 
         try (Connection conn = Koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql);
-            ResultSet rs = ps.executeQuery()) {
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 list.add(mapPelanggan(rs));
             }
@@ -43,12 +43,12 @@ public class PelangganController {
             """;
 
         try (Connection conn = Koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql)) {
+             PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, idPelanggan);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
                     return mapPelanggan(rs);
-                }   
+                }
             }
         }
         return null;
@@ -109,18 +109,25 @@ public class PelangganController {
     }
 
     public boolean tambahPelanggan(Pelanggan pelanggan) throws SQLException {
+        if (pelanggan == null
+                || pelanggan.getNik() == null || pelanggan.getNik().trim().isEmpty()
+                || pelanggan.getNamaPelanggan() == null || pelanggan.getNamaPelanggan().trim().isEmpty()) {
+            return false;
+        }
+
         try (Connection conn = Koneksi.getConnection()) {
             Set<String> kolom = getColumns(conn);
             List<String> namaKolom = new ArrayList<>();
             List<Object> nilai = new ArrayList<>();
-            tambahKolomJikaAda(kolom, namaKolom, nilai, "nik", pelanggan.getNik());
-            tambahKolomJikaAda(kolom, namaKolom, nilai, "nama_pelanggan", pelanggan.getNamaPelanggan());
+            tambahKolomJikaAda(kolom, namaKolom, nilai, "nik", pelanggan.getNik().trim());
+            tambahKolomJikaAda(kolom, namaKolom, nilai, "nama_pelanggan", pelanggan.getNamaPelanggan().trim());
             tambahKolomJikaAda(kolom, namaKolom, nilai, "alamat", pelanggan.getAlamat());
             if (kolom.contains("no_telepon")) {
                 tambahKolomJikaAda(kolom, namaKolom, nilai, "no_telepon", pelanggan.getNoTelepon());
             } else {
                 tambahKolomJikaAda(kolom, namaKolom, nilai, "no_hp", pelanggan.getNoTelepon());
             }
+            tambahKolomJikaAda(kolom, namaKolom, nilai, "email", pelanggan.getEmail());
             tambahKolomJikaAda(kolom, namaKolom, nilai, "foto_ktp", pelanggan.getFotoKtp());
             tambahKolomJikaAda(kolom, namaKolom, nilai, "foto_sim", pelanggan.getFotoSim());
             tambahKolomJikaAda(kolom, namaKolom, nilai, "foto_pelanggan", pelanggan.getFotoPelanggan());
@@ -138,12 +145,18 @@ public class PelangganController {
     }
 
     public boolean updatePelanggan(Pelanggan pelanggan) throws SQLException {
+        if (pelanggan == null || pelanggan.getIdPelanggan() <= 0
+                || pelanggan.getNik() == null || pelanggan.getNik().trim().isEmpty()
+                || pelanggan.getNamaPelanggan() == null || pelanggan.getNamaPelanggan().trim().isEmpty()) {
+            return false;
+        }
+
         try (Connection conn = Koneksi.getConnection()) {
             Set<String> kolom = getColumns(conn);
             List<String> namaKolom = new ArrayList<>();
             List<Object> nilai = new ArrayList<>();
-            tambahKolomJikaAda(kolom, namaKolom, nilai, "nik", pelanggan.getNik());
-            tambahKolomJikaAda(kolom, namaKolom, nilai, "nama_pelanggan", pelanggan.getNamaPelanggan());
+            tambahKolomJikaAda(kolom, namaKolom, nilai, "nik", pelanggan.getNik().trim());
+            tambahKolomJikaAda(kolom, namaKolom, nilai, "nama_pelanggan", pelanggan.getNamaPelanggan().trim());
             tambahKolomJikaAda(kolom, namaKolom, nilai, "alamat", pelanggan.getAlamat());
             if (kolom.contains("no_telepon")) {
                 tambahKolomJikaAda(kolom, namaKolom, nilai, "no_telepon", pelanggan.getNoTelepon());
@@ -178,7 +191,7 @@ public class PelangganController {
             """;
 
         try (Connection conn = Koneksi.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql)) {
+             PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, idPelanggan);
             return ps.executeUpdate() > 0;
         }
@@ -195,7 +208,7 @@ public class PelangganController {
     }
 
     private void tambahKolomJikaAda(Set<String> kolom, List<String> namaKolom,
-                                List<Object> nilai, String namaKolomDb, Object nilaiKolom) {
+                                    List<Object> nilai, String namaKolomDb, Object nilaiKolom) {
         if (kolom.contains(namaKolomDb)) {
             namaKolom.add(namaKolomDb);
             nilai.add(nilaiKolom);

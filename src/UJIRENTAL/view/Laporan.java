@@ -23,6 +23,15 @@ import java.awt.event.KeyEvent;
 import java.sql.SQLException;
 import javax.swing.JOptionPane;
 import javax.swing.JTextField;
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.OutputStreamWriter;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 
 /**
  *
@@ -85,6 +94,109 @@ public class Laporan extends javax.swing.JPanel {
             }
         });
     }
+    
+    private void exportLaporanKeExcel() {
+        if (modelLaporan.getRowCount() == 0) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Tidak ada data laporan yang dapat diexport.",
+                    "Data Kosong",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+            return;
+        }
+
+        try {
+            Path folderLaporan = Paths.get("excel-download", "Laporan");
+            if (!Files.exists(folderLaporan) && Files.exists(Paths.get("UJIRENTAL", "excel-download", "Laporan"))) {
+                folderLaporan = Paths.get("UJIRENTAL", "excel-download", "Laporan");
+            }
+            Files.createDirectories(folderLaporan);
+
+            String timestamp = new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date());
+            String namaFile = "Laporan_" + timestamp + ".xls";
+            File fileTarget = folderLaporan.resolve(namaFile).toFile();
+
+            StringBuilder xml = new StringBuilder();
+            xml.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
+            xml.append("<?mso-application progid=\"Excel.Sheet\"?>\n");
+            xml.append("<Workbook xmlns=\"urn:schemas-microsoft-com:office:spreadsheet\"\n");
+            xml.append(" xmlns:ss=\"urn:schemas-microsoft-com:office:spreadsheet\">\n");
+            xml.append("  <Worksheet ss:Name=\"Laporan\">\n");
+            xml.append("    <Table>\n");
+
+            xml.append("      <Row>");
+            tulisSelXmlLaporan(xml, "Jenis Laporan");
+            tulisSelXmlLaporan(xml, String.valueOf(cmbJenisLaporan.getSelectedItem()));
+            xml.append("</Row>\n");
+
+            xml.append("      <Row>");
+            tulisSelXmlLaporan(xml, "Periode");
+            tulisSelXmlLaporan(xml, txtPeriode1.getText().trim() + " s/d " + txtPeriode2.getText().trim());
+            xml.append("</Row>\n");
+
+            xml.append("      <Row>");
+            tulisSelXmlLaporan(xml, "Total Pendapatan");
+            tulisSelXmlLaporan(xml, lblTotalPendapatan.getText().trim());
+            tulisSelXmlLaporan(xml, "Total Transaksi");
+            tulisSelXmlLaporan(xml, lblTotalTransaksi.getText().trim());
+            tulisSelXmlLaporan(xml, "Mobil Tersewa");
+            tulisSelXmlLaporan(xml, lblMobilTersewa.getText().trim());
+            tulisSelXmlLaporan(xml, "Gratis Loyalty");
+            tulisSelXmlLaporan(xml, lblGratisLoyalty.getText().trim());
+            xml.append("</Row>\n");
+
+            xml.append("      <Row></Row>\n");
+
+            xml.append("      <Row>");
+            for (int col = 0; col < modelLaporan.getColumnCount(); col++) {
+                tulisSelXmlLaporan(xml, modelLaporan.getColumnName(col));
+            }
+            xml.append("</Row>\n");
+
+            for (int row = 0; row < modelLaporan.getRowCount(); row++) {
+                xml.append("      <Row>");
+                for (int col = 0; col < modelLaporan.getColumnCount(); col++) {
+                    Object val = modelLaporan.getValueAt(row, col);
+                    tulisSelXmlLaporan(xml, val != null ? val.toString() : "");
+                }
+                xml.append("</Row>\n");
+            }
+
+            xml.append("    </Table>\n");
+            xml.append("  </Worksheet>\n");
+            xml.append("</Workbook>\n");
+
+            try (BufferedWriter bw = new BufferedWriter(
+                    new OutputStreamWriter(new FileOutputStream(fileTarget), StandardCharsets.UTF_8))) {
+                bw.write(xml.toString());
+            }
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Laporan Excel berhasil disimpan ke:\n" + fileTarget.getPath(),
+                    "Export Excel Berhasil",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Gagal mengexport laporan Excel: " + ex.getMessage(),
+                    "Export Excel Gagal",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
+
+    private void tulisSelXmlLaporan(StringBuilder sb, String nilai) {
+        String aman = (nilai == null) ? "" : nilai
+                .replace("&", "&amp;")
+                .replace("<", "&lt;")
+                .replace(">", "&gt;")
+                .replace("\"", "&quot;")
+                .replace("'", "&apos;");
+        sb.append("<Cell><Data ss:Type=\"String\">").append(aman).append("</Data></Cell>");
+    }
 
     /**
      * This method is called from within the constructor to initialize the form.
@@ -120,6 +232,7 @@ public class Laporan extends javax.swing.JPanel {
         jScrollPane2 = new javax.swing.JScrollPane();
         tblDetailLaporan = new javax.swing.JTable();
         btnNotifikasi = new javax.swing.JButton();
+        btnExportExcel = new javax.swing.JButton();
 
         jLabel1.setText("Jenis Laporan :");
 
@@ -314,6 +427,10 @@ public class Laporan extends javax.swing.JPanel {
         btnNotifikasi.setText("Notifikasi");
         btnNotifikasi.addActionListener(this::btnNotifikasiActionPerformed);
 
+        btnExportExcel.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        btnExportExcel.setText("Export to Excel");
+        btnExportExcel.addActionListener(this::btnExportExcelActionPerformed);
+
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
         jPanel1Layout.setHorizontalGroup(
@@ -333,7 +450,9 @@ public class Laporan extends javax.swing.JPanel {
                         .addComponent(jLabel3)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(txtPeriode2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addGap(18, 18, 18)
+                        .addComponent(btnExportExcel, javax.swing.GroupLayout.PREFERRED_SIZE, 141, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addComponent(btnNotifikasi))
                     .addGroup(jPanel1Layout.createSequentialGroup()
                         .addGap(6, 6, 6)
@@ -353,6 +472,7 @@ public class Laporan extends javax.swing.JPanel {
                     .addComponent(txtPeriode1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jLabel3)
                     .addComponent(txtPeriode2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnExportExcel)
                     .addComponent(btnNotifikasi))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -415,6 +535,11 @@ public class Laporan extends javax.swing.JPanel {
             JOptionPane.showMessageDialog(this, "Gagal mengecek notifikasi: " + e.getMessage());
         }
     }//GEN-LAST:event_btnNotifikasiActionPerformed
+
+    private void btnExportExcelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnExportExcelActionPerformed
+        // TODO: Melakukan Export Laporan dalam bentuk Excel
+        exportLaporanKeExcel();
+    }//GEN-LAST:event_btnExportExcelActionPerformed
 
     private void aturPeriodeAwal() {
         Calendar awalBulan = Calendar.getInstance();
@@ -549,6 +674,7 @@ public class Laporan extends javax.swing.JPanel {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnNotifikasi;
+    private javax.swing.JButton btnExportExcel;
     private javax.swing.JComboBox<String> cmbJenisLaporan;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;

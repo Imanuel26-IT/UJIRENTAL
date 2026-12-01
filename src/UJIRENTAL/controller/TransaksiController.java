@@ -29,10 +29,10 @@ public class TransaksiController {
     private static final String SQL_DASAR = """
         SELECT t.*,
                CONCAT(m.merek_mobil, ' ', m.tipe_mobil, ' - ', m.plat_nomor) AS nama_mobil,
-               p.nama_pelanggan
+               COALESCE(p.nama_pelanggan, t.nama_pelanggan, '-') AS nama_pelanggan
         FROM transaksi t
         JOIN mobil m ON t.plat_nomor = m.plat_nomor
-        JOIN pelanggan p ON t.id_pelanggan = p.id_pelanggan
+        LEFT JOIN pelanggan p ON t.id_pelanggan = p.id_pelanggan
         """;
 
     private final PromoServis promoServis = new PromoServis();
@@ -74,7 +74,7 @@ public class TransaksiController {
         }
         String sql = SQL_DASAR + """
             WHERE t.plat_nomor LIKE ?
-               OR p.nama_pelanggan LIKE ?
+               OR COALESCE(p.nama_pelanggan, t.nama_pelanggan, '-') LIKE ?
                OR CAST(t.id_transaksi AS CHAR) LIKE ?
             ORDER BY t.created_at DESC
             """;
@@ -100,12 +100,12 @@ public class TransaksiController {
         }
 
         String sqlInsert = """
-            INSERT INTO transaksi (plat_nomor, id_pelanggan, tanggal_sewa, tanggal_kembali,
+            INSERT INTO transaksi (plat_nomor, id_pelanggan, nama_pelanggan, tanggal_sewa, tanggal_kembali,
                                    lama_sewa, total_harga, denda, gratis_promo, status_transaksi)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """;
         String sqlKunciPelanggan = """
-            SELECT id_pelanggan FROM pelanggan WHERE id_pelanggan = ? FOR UPDATE
+            SELECT id_pelanggan, nama_pelanggan FROM pelanggan WHERE id_pelanggan = ? FOR UPDATE
             """;
         String sqlUpdateMobil = """
             UPDATE mobil SET status = 'Disewa' WHERE plat_nomor = ? AND status = 'Tersedia'
@@ -118,11 +118,15 @@ public class TransaksiController {
 
             conn.setAutoCommit(false);
 
+            String namaPelangganDb = trx.getNamaPelanggan();
             psPelanggan.setInt(1, trx.getIdPelanggan());
             try (ResultSet rs = psPelanggan.executeQuery()) {
                 if (!rs.next()) {
                     conn.rollback();
                     return false;
+                }
+                if (namaPelangganDb == null || namaPelangganDb.trim().isEmpty()) {
+                    namaPelangganDb = rs.getString("nama_pelanggan");
                 }
             }
 
@@ -136,16 +140,18 @@ public class TransaksiController {
 
             psInsert.setString(1, trx.getPlatNomor());
             psInsert.setInt(2, trx.getIdPelanggan());
-            psInsert.setDate(3, trx.getTanggalSewa());
-            psInsert.setDate(4, trx.getTanggalKembali());
-            psInsert.setInt(5, trx.getLamaSewa());
-            psInsert.setBigDecimal(6, pakaiGratisPromo ? BigDecimal.ZERO : trx.getTotalHarga());
-            psInsert.setBigDecimal(7, trx.getDenda() != null ? trx.getDenda() : BigDecimal.ZERO);
-            psInsert.setBoolean(8, pakaiGratisPromo);
-            psInsert.setString(9, BERJALAN);
+            psInsert.setString(3, namaPelangganDb);
+            psInsert.setDate(4, trx.getTanggalSewa());
+            psInsert.setDate(5, trx.getTanggalKembali());
+            psInsert.setInt(6, trx.getLamaSewa());
+            psInsert.setBigDecimal(7, pakaiGratisPromo ? BigDecimal.ZERO : trx.getTotalHarga());
+            psInsert.setBigDecimal(8, trx.getDenda() != null ? trx.getDenda() : BigDecimal.ZERO);
+            psInsert.setBoolean(9, pakaiGratisPromo);
+            psInsert.setString(10, BERJALAN);
             psInsert.executeUpdate();
 
             conn.commit();
+            trx.setNamaPelanggan(namaPelangganDb);
             trx.setGratisPromo(pakaiGratisPromo);
             if (pakaiGratisPromo) {
                 trx.setTotalHarga(BigDecimal.ZERO);

@@ -15,8 +15,17 @@ import UJIRENTAL.model.Transaksi;
 import java.awt.print.Printable;
 import java.awt.print.PrinterException;
 import java.awt.print.PrinterJob;
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.OutputStreamWriter;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.sql.SQLException;
 import java.text.NumberFormat;
 import java.text.SimpleDateFormat;
@@ -25,8 +34,8 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
-import javax.swing.DefaultComboBoxModel;
 import javax.swing.ButtonGroup;
+import javax.swing.DefaultComboBoxModel;
 import javax.swing.JOptionPane;
 import javax.swing.JSpinner;
 import javax.swing.JTextField;
@@ -73,6 +82,53 @@ public class MenuTransaksi extends javax.swing.JPanel {
         muatMobil();
         muatDaftarTransaksi();
         bersihkanFormTransaksi();
+        
+        addComponentListener(new java.awt.event.ComponentAdapter() {
+            @Override
+            public void componentShown(java.awt.event.ComponentEvent e) {
+                refreshData();
+            }
+        });
+    }
+    
+    public void refreshData() {
+        Pelanggan pelangganSebelumnya = null;
+        int idxPelanggan = cmbNamaPelangganTransaksi.getSelectedIndex();
+        if (idxPelanggan >= 0 && idxPelanggan < daftarPelanggan.size()) {
+            pelangganSebelumnya = daftarPelanggan.get(idxPelanggan);
+        }
+
+        Mobil mobilSebelumnya = null;
+        int idxMobil = cmbPilihMobilTransaksi.getSelectedIndex();
+        if (idxMobil >= 0 && idxMobil < daftarMobil.size()) {
+            mobilSebelumnya = daftarMobil.get(idxMobil);
+        }
+
+        muatPelanggan();
+        muatMobil();
+        muatDaftarTransaksi();
+
+        // Pertahankan pilihan pelanggan jika masih ada di daftar terbaru
+        if (pelangganSebelumnya != null) {
+            for (int i = 0; i < daftarPelanggan.size(); i++) {
+                if (daftarPelanggan.get(i).getIdPelanggan() == pelangganSebelumnya.getIdPelanggan()) {
+                    cmbNamaPelangganTransaksi.setSelectedIndex(i);
+                    tampilkanDetailPelanggan();
+                    break;
+                }
+            }
+        }
+
+        // Pertahankan pilihan mobil jika masih ada di daftar tersedia
+        if (mobilSebelumnya != null) {
+            for (int i = 0; i < daftarMobil.size(); i++) {
+                if (mobilSebelumnya.getPlatNomor().equals(daftarMobil.get(i).getPlatNomor())) {
+                    cmbPilihMobilTransaksi.setSelectedIndex(i);
+                    tampilkanDetailMobil();
+                    break;
+                }
+            }
+        }
     }
 
     /**
@@ -175,6 +231,7 @@ public class MenuTransaksi extends javax.swing.JPanel {
         lblTanggalKembaliRencana = new javax.swing.JLabel();
         lblKeterlambatan = new javax.swing.JLabel();
         lblNoTransaksiPengembalian = new javax.swing.JLabel();
+        btnDownloadExcel = new javax.swing.JButton();
         jPanel8 = new javax.swing.JPanel();
         jLabel28 = new javax.swing.JLabel();
         jScrollPane4 = new javax.swing.JScrollPane();
@@ -550,6 +607,8 @@ public class MenuTransaksi extends javax.swing.JPanel {
 
         cmbDaftarTransaksi.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
 
+        txtCariDaftarTransaksi.addActionListener(this::txtCariDaftarTransaksiActionPerformed);
+
         tblDaftarTransaksi.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null},
@@ -730,7 +789,7 @@ public class MenuTransaksi extends javax.swing.JPanel {
                     .addComponent(lblNoTransaksiPengembalian)
                     .addComponent(lblKeterlambatan)
                     .addComponent(lblTanggalKembaliRencana))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 150, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addGroup(jPanel11Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jLabel36)
                     .addComponent(jLabel35)
@@ -781,6 +840,8 @@ public class MenuTransaksi extends javax.swing.JPanel {
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
+        btnDownloadExcel.setText("Download Excel");
+
         javax.swing.GroupLayout jPanel7Layout = new javax.swing.GroupLayout(jPanel7);
         jPanel7.setLayout(jPanel7Layout);
         jPanel7Layout.setHorizontalGroup(
@@ -794,12 +855,16 @@ public class MenuTransaksi extends javax.swing.JPanel {
                     .addComponent(jScrollPane3)
                     .addGroup(jPanel7Layout.createSequentialGroup()
                         .addGroup(jPanel7Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jLabel27)
+                            .addGroup(jPanel7Layout.createSequentialGroup()
+                                .addComponent(jLabel27)
+                                .addGap(0, 0, Short.MAX_VALUE))
                             .addGroup(jPanel7Layout.createSequentialGroup()
                                 .addComponent(cmbDaftarTransaksi, javax.swing.GroupLayout.PREFERRED_SIZE, 367, javax.swing.GroupLayout.PREFERRED_SIZE)
                                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(txtCariDaftarTransaksi, javax.swing.GroupLayout.PREFERRED_SIZE, 192, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                        .addGap(0, 0, Short.MAX_VALUE))))
+                                .addComponent(txtCariDaftarTransaksi, javax.swing.GroupLayout.PREFERRED_SIZE, 192, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(btnDownloadExcel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+                        .addGap(6, 6, 6))))
         );
         jPanel7Layout.setVerticalGroup(
             jPanel7Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -809,7 +874,8 @@ public class MenuTransaksi extends javax.swing.JPanel {
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(jPanel7Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(cmbDaftarTransaksi, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(txtCariDaftarTransaksi, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(txtCariDaftarTransaksi, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnDownloadExcel))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 151, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
@@ -877,7 +943,7 @@ public class MenuTransaksi extends javax.swing.JPanel {
                     .addComponent(jPanel2, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(jPanel7, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(jPanel8, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                .addContainerGap(327, Short.MAX_VALUE))
+                .addContainerGap(324, Short.MAX_VALUE))
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -890,7 +956,7 @@ public class MenuTransaksi extends javax.swing.JPanel {
                 .addComponent(jPanel7, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jPanel8, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(356, Short.MAX_VALUE))
+                .addContainerGap(295, Short.MAX_VALUE))
         );
 
         jScrollPane5.setViewportView(jPanel1);
@@ -960,11 +1026,161 @@ public class MenuTransaksi extends javax.swing.JPanel {
                 new SimpleDateFormat("dd-MM-yyyy").format(new Date()));
     }
 
+    private void downloadExcelTransaksiDanPengembalian() {
+        if (daftarTransaksi.isEmpty()) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Tidak ada data transaksi yang dapat diunduh.",
+                    "Data Kosong",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+            return;
+        }
+
+        try {
+            Path folderDownload = Paths.get("excel-download", "Transaksi");
+            if (!Files.exists(folderDownload) && Files.exists(Paths.get("UJIRENTAL", "excel-download", "Transaksi"))) {
+                folderDownload = Paths.get("UJIRENTAL", "excel-download", "Transaksi");
+            }
+            Files.createDirectories(folderDownload);
+
+            String timestamp = new SimpleDateFormat("yyyyMMdd_HHmmss").format(new Date());
+            String namaFile = "Laporan_Transaksi_Pengembalian_" + timestamp + ".xls";
+            File fileTarget = folderDownload.resolve(namaFile).toFile();
+
+            tulisSpreadsheetXml(fileTarget);
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "File Excel berhasil disimpan ke:\n" + fileTarget.getPath(),
+                    "Download Excel Berhasil",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Gagal menyimpan file Excel: " + ex.getMessage(),
+                    "Download Excel Gagal",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
+
+    private void tulisSpreadsheetXml(File fileTarget) throws IOException {
+        StringBuilder xml = new StringBuilder();
+        xml.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
+        xml.append("<?mso-application progid=\"Excel.Sheet\"?>\n");
+        xml.append("<Workbook xmlns=\"urn:schemas-microsoft-com:office:spreadsheet\"\n");
+        xml.append(" xmlns:ss=\"urn:schemas-microsoft-com:office:spreadsheet\">\n");
+
+        // Sheet 1: Daftar Transaksi (mengikuti filter/pencarian aktif di tabel)
+        xml.append("  <Worksheet ss:Name=\"Daftar Transaksi\">\n");
+        xml.append("    <Table>\n");
+        xml.append("      <Row>");
+        for (int col = 0; col < modelTransaksi.getColumnCount(); col++) {
+            tulisSelXml(xml, modelTransaksi.getColumnName(col));
+        }
+        xml.append("</Row>\n");
+
+        for (int row = 0; row < modelTransaksi.getRowCount(); row++) {
+            xml.append("      <Row>");
+            for (int col = 0; col < modelTransaksi.getColumnCount(); col++) {
+                Object val = modelTransaksi.getValueAt(row, col);
+                tulisSelXml(xml, val != null ? val.toString() : "");
+            }
+            xml.append("</Row>\n");
+        }
+        xml.append("    </Table>\n");
+        xml.append("  </Worksheet>\n");
+
+        // Sheet 2: Pengembalian & Cek Kondisi Mobil
+        xml.append("  <Worksheet ss:Name=\"Pengembalian\">\n");
+        xml.append("    <Table>\n");
+        String[] headerPengembalian = {
+            "No Transaksi", "Pelanggan", "Mobil", "Tgl Kembali Rencana",
+            "Tgl Kembali Aktual", "Keterlambatan", "Denda Telat",
+            "Kondisi Mobil", "Bagian Rusak", "Detail Kerusakan",
+            "Biaya Perbaikan Estimasi", "Total Biaya Pengembalian", "Status Transaksi"
+        };
+        xml.append("      <Row>");
+        for (String h : headerPengembalian) {
+            tulisSelXml(xml, h);
+        }
+        xml.append("</Row>\n");
+
+        String tglAktualSekarang = new SimpleDateFormat("dd-MM-yyyy").format(new Date());
+        for (Transaksi t : daftarTransaksi) {
+            boolean sedangDipilih = transaksiTerpilih != null
+                    && transaksiTerpilih.getIdTransaksi() == t.getIdTransaksi();
+
+            java.sql.Date tglAktual = new java.sql.Date(System.currentTimeMillis());
+            long hariTelat = 0;
+            if (t.getTanggalKembali() != null) {
+                hariTelat = Math.max(0L, (tglAktual.getTime() - t.getTanggalKembali().getTime())
+                        / (24L * 60L * 60L * 1000L));
+            }
+            BigDecimal denda = hitungDenda(t, tglAktual);
+
+            String noTrx = "TRX-" + t.getIdTransaksi();
+            String tglRencana = t.getTanggalKembali() != null ? t.getTanggalKembali().toString() : "-";
+            String tglKembaliTampil = sedangDipilih ? txtTanggalKembaliAktual.getText().trim() : tglAktualSekarang;
+            String telatTampil = sedangDipilih ? lblKeterlambatan.getText().trim() : (hariTelat + " hari");
+            String dendaTampil = sedangDipilih ? lblDendaTelat.getText().trim() : formatRupiah(denda);
+            String kondisi = sedangDipilih ? String.valueOf(cmbKondisiMobil.getSelectedItem()) : "-";
+            String bagianRusak = sedangDipilih ? ambilBagianRusak() : "-";
+            String detailRusak = sedangDipilih ? txtDetailKerusakan.getText().trim() : "-";
+            String biayaPerbaikan = sedangDipilih
+                    ? formatRupiah(parseAngka(txtBiayaPerbaikanEstimasi.getText()))
+                    : formatRupiah(BigDecimal.ZERO);
+            BigDecimal totalKembali = denda.add(
+                    sedangDipilih ? parseAngka(txtBiayaPerbaikanEstimasi.getText()) : BigDecimal.ZERO
+            );
+            String totalKembaliTampil = sedangDipilih
+                    ? txtTotalBiayaPengembalian.getText().trim()
+                    : formatRupiah(totalKembali);
+
+            xml.append("      <Row>");
+            tulisSelXml(xml, noTrx);
+            tulisSelXml(xml, t.getNamaPelanggan());
+            tulisSelXml(xml, t.getNamaMobil());
+            tulisSelXml(xml, tglRencana);
+            tulisSelXml(xml, tglKembaliTampil);
+            tulisSelXml(xml, telatTampil);
+            tulisSelXml(xml, dendaTampil);
+            tulisSelXml(xml, kondisi);
+            tulisSelXml(xml, bagianRusak);
+            tulisSelXml(xml, detailRusak.isEmpty() ? "-" : detailRusak);
+            tulisSelXml(xml, biayaPerbaikan);
+            tulisSelXml(xml, totalKembaliTampil);
+            tulisSelXml(xml, t.getStatusTransaksi());
+            xml.append("</Row>\n");
+        }
+        xml.append("    </Table>\n");
+        xml.append("  </Worksheet>\n");
+        xml.append("</Workbook>\n");
+
+        try (BufferedWriter bw = new BufferedWriter(
+                new OutputStreamWriter(new FileOutputStream(fileTarget), StandardCharsets.UTF_8))) {
+            bw.write(xml.toString());
+        }
+    }
+
+    private void tulisSelXml(StringBuilder sb, String nilai) {
+        String aman = (nilai == null) ? "" : nilai
+                .replace("&", "&amp;")
+                .replace("<", "&lt;")
+                .replace(">", "&gt;")
+                .replace("\"", "&quot;")
+                .replace("'", "&apos;");
+        sb.append("<Cell><Data ss:Type=\"String\">").append(aman).append("</Data></Cell>");
+    }
+    
     private void pasangListener() {
         btnBuatTransaksi.addActionListener(e -> buatTransaksi());
         btnClearTransaksi.addActionListener(e -> bersihkanFormTransaksi());
         btnCetakStruk.addActionListener(e -> cetakStruk());
         btnClearStruk.addActionListener(e -> txaCatatanStruk.setText(""));
+        btnDownloadExcel.addActionListener(e -> downloadExcelTransaksiDanPengembalian());
 
         spnTanggalMulai.addChangeListener(e -> perbaruiRingkasanSewa());
         spnTanggalSelesai.addChangeListener(e -> perbaruiRingkasanSewa());
@@ -978,6 +1194,22 @@ public class MenuTransaksi extends javax.swing.JPanel {
                 muatDaftarTransaksi();
             }
         });
+        
+        cmbNamaPelangganTransaksi.addPopupMenuListener(new javax.swing.event.PopupMenuListener() {
+            @Override
+            public void popupMenuWillBecomeVisible(javax.swing.event.PopupMenuEvent e) {
+                refreshData();
+            }
+
+            @Override
+            public void popupMenuWillBecomeInvisible(javax.swing.event.PopupMenuEvent e) {
+            }
+
+            @Override
+            public void popupMenuCanceled(javax.swing.event.PopupMenuEvent e) {
+            }
+        });
+        
         cmbDaftarTransaksi.addActionListener(e -> muatDaftarTransaksi());
     }
 
@@ -1242,12 +1474,14 @@ public class MenuTransaksi extends javax.swing.JPanel {
         Mobil mobil = daftarMobil.get(indexMobil);
         Transaksi transaksi = new Transaksi();
         transaksi.setIdPelanggan(pelanggan.getIdPelanggan());
+        transaksi.setNamaPelanggan(pelanggan.getNamaPelanggan());
         transaksi.setPlatNomor(mobil.getPlatNomor());
         transaksi.setTanggalSewa(new java.sql.Date(mulai.getTime()));
         transaksi.setTanggalKembali(new java.sql.Date(selesai.getTime()));
         transaksi.setLamaSewa((int) lama);
         transaksi.setTotalHarga(total);
         transaksi.setDenda(BigDecimal.ZERO);
+        transaksi.setNamaPelanggan(pelanggan.getNamaPelanggan());
 
         boolean berhasil;
         try {
@@ -1440,19 +1674,61 @@ public class MenuTransaksi extends javax.swing.JPanel {
         if (nilai == null) {
             nilai = BigDecimal.ZERO;
         }
-        return mataUang.format(nilai);
+        return mataUang.format(nilai.setScale(0, RoundingMode.HALF_UP));
     }
 
     private BigDecimal parseAngka(String teks) {
         if (teks == null) {
             return BigDecimal.ZERO;
         }
-        String angka = teks.replaceAll("[^0-9-]", "");
-        if (angka.isEmpty() || "-".equals(angka)) {
+        String bersih = teks.replaceAll("[^0-9,.-]", "").trim();
+        if (bersih.isEmpty() || "-".equals(bersih)) {
             return BigDecimal.ZERO;
         }
+
+        boolean negatif = bersih.startsWith("-");
+        bersih = bersih.replace("-", "");
+        if (bersih.isEmpty()) {
+            return BigDecimal.ZERO;
+        }
+
+        // Format Indonesia: titik (.) = pemisah ribuan, koma (,) = pemisah desimal
+        String bagianInteger;
+        String bagianDesimal = null;
+
+        int idxKoma = bersih.lastIndexOf(',');
+        int idxTitik = bersih.lastIndexOf('.');
+
+        if (idxKoma >= 0) {
+            bagianInteger = bersih.substring(0, idxKoma).replace(".", "");
+            bagianDesimal = bersih.substring(idxKoma + 1).replaceAll("[^0-9]", "");
+        } else if (idxTitik >= 0) {
+            String setelahTitik = bersih.substring(idxTitik + 1).replaceAll("[^0-9]", "");
+            String sebelumTitik = bersih.substring(0, idxTitik);
+            // Jika tepat 3 digit setelah titik dan tidak ada koma, anggap titik sebagai pemisah ribuan
+            if (setelahTitik.length() == 3 && !sebelumTitik.isEmpty()) {
+                bagianInteger = bersih.replace(".", "");
+            } else {
+                bagianInteger = sebelumTitik.replace(".", "");
+                bagianDesimal = setelahTitik;
+            }
+        } else {
+            bagianInteger = bersih;
+        }
+
+        if (bagianInteger.isEmpty()) {
+            bagianInteger = "0";
+        }
+
+        String gabungan = (bagianDesimal != null && !bagianDesimal.isEmpty())
+                ? bagianInteger + "." + bagianDesimal
+                : bagianInteger;
+        if (negatif) {
+            gabungan = "-" + gabungan;
+        }
+
         try {
-            return new BigDecimal(angka);
+            return new BigDecimal(gabungan);
         } catch (NumberFormatException ex) {
             return BigDecimal.ZERO;
         }
@@ -1610,6 +1886,10 @@ public class MenuTransaksi extends javax.swing.JPanel {
         tampilkanStrukMenurutJenis();
     }//GEN-LAST:event_cmbKondisiMobilActionPerformed
 
+    private void txtCariDaftarTransaksiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtCariDaftarTransaksiActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtCariDaftarTransaksiActionPerformed
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnBuatTransaksi;
@@ -1617,6 +1897,7 @@ public class MenuTransaksi extends javax.swing.JPanel {
     private javax.swing.JButton btnClearPemgembalian;
     private javax.swing.JButton btnClearStruk;
     private javax.swing.JButton btnClearTransaksi;
+    private javax.swing.JButton btnDownloadExcel;
     private javax.swing.JButton btnSelesaikanPengembalian;
     private javax.swing.ButtonGroup buttonGroup1;
     private javax.swing.JComboBox<String> cmbDaftarTransaksi;

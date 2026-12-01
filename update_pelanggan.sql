@@ -20,3 +20,4 @@ ALTER TABLE pelanggan
     ADD UNIQUE INDEX uk_pelanggan_nik (nik),
     ADD UNIQUE INDEX uk_pelanggan_no_telepon (no_telepon);
 
+select * from pelanggan

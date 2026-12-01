@@ -186,3 +186,135 @@ COMMIT;
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+<<<<<<< Updated upstream
+=======
+
+
+CREATE DATABASE IF NOT EXISTS db_ujirental CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci
+
+USE db_ujirental;
+
+CREATE TABLE IF NOT EXISTS `pelanggan` (
+  `id_pelanggan` int NOT NULL AUTO_INCREMENT,
+  `nik` varchar(20) NOT NULL,
+  `nama_pelanggan` varchar(100) NOT NULL,
+  `alamat` text,
+  `no_telepon` varchar(20) NOT NULL,
+  `email` varchar(100) DEFAULT NULL,
+  `foto_ktp` varchar(255) DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id_pelanggan`),
+  UNIQUE KEY `nik` (`nik`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+USE db_ujirental;
+
+INSERT INTO `pelanggan` (`nik`, `nama_pelanggan`, `alamat`, `no_telepon`, `email`, `foto_ktp`) VALUES
+('3373011504950002', 'Nadia Kusuma', 'Jl. Osamaliki No. 22, Salatiga', '081325678910', 'nadia.kusuma@example.com', 'ktp_nadia_kusuma.jpg'),
+('3373022008920003', 'Dimas Hermawan', 'Jl. Pemuda No. 88, Salatiga', '085740991122', 'dimas.hermawan@example.com', 'ktp_dimas_hermawan.jpg'),
+('3373031011990004', 'Salsa Wijaya', 'Jl. Kartini No. 14, Salatiga', '082136778899', 'salsa.wijaya@example.com', 'ktp_salsa_wijaya.jpg');
+
+show columns from pelanggan
+
+ALTER TABLE pelanggan
+    ADD COLUMN foto_sim VARCHAR(255) NULL AFTER foto_ktp,
+    ADD COLUMN foto_pelanggan VARCHAR(255) NULL AFTER foto_sim;
+
+USE db_ujirental;
+
+ALTER TABLE `pelanggan`
+  ADD COLUMN IF NOT EXISTS `foto_sim` varchar(255) DEFAULT NULL AFTER `foto_ktp`,
+  ADD COLUMN IF NOT EXISTS `foto_pelanggan` varchar(255) DEFAULT NULL AFTER `foto_sim`;
+
+SHOW COLUMNS FROM `pelanggan`;
+
+SELECT id_pelanggan, nama_pelanggan, foto_ktp, foto_sim, foto_pelanggan
+FROM pelanggan;
+
+SELECT * FROM PELANGGAN
+
+select * from transaksi
+
+USE db_ujirental;
+
+CREATE TABLE IF NOT EXISTS pengaturan_admin (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    kode VARCHAR(50) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+INSERT INTO pengaturan_admin (kode, password_hash)
+VALUES ('UPDATE_CREDENTIALS', SHA2('admin123', 256))
+ON DUPLICATE KEY UPDATE password_hash = VALUES(password_hash);
+
+select * from pengaturan_admin
+
+USE db_ujirental;
+
+ALTER TABLE transaksi MODIFY COLUMN id_pelanggan INT NULL;
+
+ALTER TABLE transaksi DROP FOREIGN KEY fk_transaksi_pelanggan;
+
+ALTER TABLE transaksi
+ADD CONSTRAINT fk_transaksi_pelanggan
+FOREIGN KEY (id_pelanggan) REFERENCES pelanggan(id_pelanggan)
+ON DELETE SET NULL
+ON UPDATE CASCADE;
+
+USE db_ujirental;
+
+-- Pastikan id_pelanggan boleh NULL
+ALTER TABLE transaksi MODIFY COLUMN id_pelanggan INT NULL;
+
+-- Simpan nama pelanggan di tabel transaksi agar riwayat tidak kehilangan nama saat pelanggan dihapus
+ALTER TABLE transaksi ADD COLUMN nama_pelanggan VARCHAR(100) NULL AFTER id_pelanggan;
+
+-- Isi data transaksi yang sudah ada dari tabel pelanggan (jika masih ada)
+UPDATE transaksi t
+LEFT JOIN pelanggan p ON t.id_pelanggan = p.id_pelanggan
+SET t.nama_pelanggan = COALESCE(t.nama_pelanggan, p.nama_pelanggan)
+WHERE t.nama_pelanggan IS NULL;
+
+-- Pastikan foreign key memakai ON DELETE SET NULL
+ALTER TABLE transaksi DROP FOREIGN KEY fk_transaksi_pelanggan;
+
+ALTER TABLE transaksi
+ADD CONSTRAINT fk_transaksi_pelanggan
+FOREIGN KEY (id_pelanggan) REFERENCES pelanggan(id_pelanggan)
+ON DELETE SET NULL
+ON UPDATE CASCADE;
+
+select * from transaksi
+
+USE db_ujirental;
+
+ALTER TABLE transaksi MODIFY COLUMN id_pelanggan INT NULL;
+
+ALTER TABLE transaksi ADD COLUMN nama_pelanggan VARCHAR(100) NULL AFTER id_pelanggan;
+
+UPDATE transaksi t
+LEFT JOIN pelanggan p ON t.id_pelanggan = p.id_pelanggan
+SET t.nama_pelanggan = COALESCE(t.nama_pelanggan, p.nama_pelanggan)
+WHERE t.nama_pelanggan IS NULL;
+
+ALTER TABLE transaksi DROP FOREIGN KEY fk_transaksi_pelanggan;
+
+ALTER TABLE transaksi
+ADD CONSTRAINT fk_transaksi_pelanggan
+FOREIGN KEY (id_pelanggan) REFERENCES pelanggan(id_pelanggan)
+ON DELETE SET NULL
+ON UPDATE CASCADE;
+
+USE db_ujirental;
+
+ALTER TABLE transaksi
+ADD COLUMN nama_pelanggan VARCHAR(100) NULL AFTER id_pelanggan;
+
+UPDATE transaksi t
+LEFT JOIN pelanggan p ON t.id_pelanggan = p.id_pelanggan
+SET t.nama_pelanggan = COALESCE(t.nama_pelanggan, p.nama_pelanggan)
+WHERE t.nama_pelanggan IS NULL;
+
+SHOW COLUMNS FROM transaksi LIKE 'nama_pelanggan'
