@@ -639,7 +639,7 @@ public class MenuTransaksi extends javax.swing.JPanel {
 
         jLabel37.setText("Denda Telat :");
 
-        txtTanggalKembaliAktual.setText("jTextField5");
+        txtTanggalKembaliAktual.addActionListener(this::txtTanggalKembaliAktualActionPerformed);
 
         jPanel12.setBorder(javax.swing.BorderFactory.createLineBorder(new java.awt.Color(0, 0, 0)));
 
@@ -789,7 +789,7 @@ public class MenuTransaksi extends javax.swing.JPanel {
                     .addComponent(lblNoTransaksiPengembalian)
                     .addComponent(lblKeterlambatan)
                     .addComponent(lblTanggalKembaliRencana))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 159, Short.MAX_VALUE)
                 .addGroup(jPanel11Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jLabel36)
                     .addComponent(jLabel35)
@@ -965,11 +965,11 @@ public class MenuTransaksi extends javax.swing.JPanel {
         this.setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jScrollPane5, javax.swing.GroupLayout.DEFAULT_SIZE, 733, Short.MAX_VALUE)
+            .addComponent(jScrollPane5, javax.swing.GroupLayout.DEFAULT_SIZE, 719, Short.MAX_VALUE)
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jScrollPane5, javax.swing.GroupLayout.DEFAULT_SIZE, 1673, Short.MAX_VALUE)
+            .addComponent(jScrollPane5, javax.swing.GroupLayout.DEFAULT_SIZE, 1661, Short.MAX_VALUE)
         );
     }// </editor-fold>//GEN-END:initComponents
 
@@ -1889,6 +1889,10 @@ public class MenuTransaksi extends javax.swing.JPanel {
     private void txtCariDaftarTransaksiActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtCariDaftarTransaksiActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_txtCariDaftarTransaksiActionPerformed
+
+    private void txtTanggalKembaliAktualActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtTanggalKembaliAktualActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtTanggalKembaliAktualActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

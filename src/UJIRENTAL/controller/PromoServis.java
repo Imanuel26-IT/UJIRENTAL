@@ -19,17 +19,20 @@ public class PromoServis {
 
     private final PelangganController pelangganController = new PelangganController();
 
+    // Mengambil status promo satu pelanggan dari datazbase.
     public PromoStatus cekStatusPromo(int idPelanggan) throws SQLException {
         try (Connection conn = Koneksi.getConnection()) {
             return hitungStatusPromo(conn, idPelanggan);
         }
     }
 
+    // Memeriksa apakah pelanggan berhak memakai promo pada transaksi.
     public boolean isPromoAvailable(Connection conn, int idPelanggan) throws SQLException {
         PromoStatus status = hitungStatusPromo(conn, idPelanggan);
         return status != null && status.isDapatGratis();
     }
 
+    // Mengumpulkan status promo seluruh pelanggan.
     public List<PromoStatus> getAllPromoStatus() throws SQLException {
         List<PromoStatus> daftarStatus = new ArrayList<>();
         for (Pelanggan pelanggan : pelangganController.getAllPelanggan()) {
@@ -41,6 +44,7 @@ public class PromoServis {
         return daftarStatus;
     }
 
+    // Menghitung kelayakan promo dari sewa berbayar dan promo yang sudah atau sedang dipakai.
     private PromoStatus hitungStatusPromo(Connection conn, int idPelanggan) throws SQLException {
         String sql = """
             SELECT p.nama_pelanggan,
@@ -49,7 +53,10 @@ public class PromoServis {
                    COALESCE(SUM(CASE WHEN t.status_transaksi = 'Sedang Berjalan' AND t.gratis_promo = 1 THEN 1 ELSE 0 END), 0) AS promo_dipakai
             FROM pelanggan p
             LEFT JOIN transaksi t ON t.id_pelanggan = p.id_pelanggan
-            AND (t.tanggal_sewa BETWEEN DATE_SUB(CURDATE(), INTERVAL ? DAY)
+            AND (t.tanggal_sewa BETWEEN DATE_SUB(
+                DATE_SUB(CURDATE(), INTERVAL ? DAY),
+                INTERVAL ? DAY
+            )
             AND DATE_SUB(CURDATE(), INTERVAL ? DAY)
             OR (t.status_transaksi = 'Sedang Berjalan' AND t.gratis_promo = 1))
             WHERE p.id_pelanggan = ?
@@ -61,9 +68,10 @@ public class PromoServis {
         boolean promoSedangDipakai = false;
 
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setInt(1, BATAS_HARI_KE_BELAKANG);
-            ps.setInt(2, BATAS_AKHIR_HARI_INI);
-            ps.setInt(3, idPelanggan);
+            ps.setInt(1, BATAS_AKHIR_HARI_INI);
+            ps.setInt(2, BATAS_HARI_KE_BELAKANG);
+            ps.setInt(3, BATAS_AKHIR_HARI_INI);
+            ps.setInt(4, idPelanggan);
 
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
